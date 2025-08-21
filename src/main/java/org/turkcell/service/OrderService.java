@@ -29,38 +29,41 @@ public class OrderService {
         // 1. Müşteri kontrolü
         Customer customer = customerRepository.findById(customerId);
         if (customer == null) {
-            System.out.println("Customer not found!");
+            System.out.println("Müşteri bulunamadı! ID=" + customerId);
+            return null;
         }
 
-        // 2. Stok kontrol ve item fiyatlarını set et
+        // 2. Ürün ve stok doğrulaması (ön kontrol)
         for (OrderItem item : items) {
             Product product = productRepository.findById(item.getProductId());
             if (product == null) {
-                System.out.println("Product not found! ID=" + item.getProductId());
+                System.out.println("Ürün bulunamadı! ID=" + item.getProductId());
+                return null;
+            }
+            if (item.getQuantity() <= 0) {
+                System.out.println("Geçersiz adet: " + item.getQuantity());
+                return null;
             }
             if (product.getStock() < item.getQuantity()) {
-                System.out.println("Not enough stock for product: " + product.getName());
+                System.out.println("Yetersiz stok: " + product.getName() + ", mevcut: " + product.getStock());
+                return null;
             }
+        }
 
-            // stoktan düş
+        // 3. Stoku düş ve item fiyatlarını belirle
+        for (OrderItem item : items) {
+            Product product = productRepository.findById(item.getProductId());
             product.setStock(product.getStock() - item.getQuantity());
             productRepository.save(product); // stok güncelle
-
-            // item fiyatını belirle (ürün fiyatını kullan)
             item.setPrice(product.getPrice());
         }
 
-        // 3. Order oluştur
+        // 4. Siparişi oluştur
         Order order = new Order();
         order.setCustomerId(customerId);
         order.setItems(items);
-
-        // totalPrice hesaplamayı entity metoduna bırak
         order.calculateTotalPrice();
-
-        // 4. Kaydet
         orderRepository.save(order);
-
         return order;
     }
 

@@ -19,6 +19,7 @@ public class ProductRepository implements IRepository<Product> {
         }
         productDB.put(entity.getId(), entity);
     }
+
     @Override
     public void delete(Long id) {
         productDB.remove(id);
@@ -26,7 +27,7 @@ public class ProductRepository implements IRepository<Product> {
 
     @Override
     public Product findById(Long id) {
-     return   productDB.get(id);
+        return productDB.get(id);
     }
 
     @Override

@@ -3,6 +3,8 @@ package org.turkcell.service;
 import org.turkcell.entity.Product;
 import org.turkcell.repository.ProductRepository;
 
+import java.util.List;
+
 public class ProductService {
 
     private final ProductRepository productRepository;
@@ -15,8 +17,16 @@ public class ProductService {
         return productRepository.findById(id);
     }
 
-    public void addProduct(Product product) {
+    public void saveProduct(Product product) {
         productRepository.save(product);
+    }
+
+    public void deleteProduct(Product product) {
+        productRepository.delete(product.getId());
+    }
+
+    public List<Product> findAll() {
+        return productRepository.findAll();
     }
 
     public String checkStock(Long productId) {

@@ -12,6 +12,7 @@ import org.turkcell.repository.ProductRepository;
 import java.util.List;
 
 public class OrderService {
+    private static long orderItemIdCounter = 1;
 
     private final OrderRepository orderRepository;
     private final ProductRepository productRepository;
@@ -26,42 +27,39 @@ public class OrderService {
     }
 
     public Order createOrder(Long customerId, List<OrderItem> items) {
-        // 1. Müşteri kontrolü
         Customer customer = customerRepository.findById(customerId);
         if (customer == null) {
-            System.out.println("Customer not found!");
+            throw new IllegalArgumentException("Customer not found! ID=" + customerId);
         }
 
-        // 2. Stok kontrol ve item fiyatlarını set et
         for (OrderItem item : items) {
             Product product = productRepository.findById(item.getProductId());
             if (product == null) {
-                System.out.println("Product not found! ID=" + item.getProductId());
+                throw new IllegalArgumentException("Product not found! ID=" + item.getProductId());
             }
             if (product.getStock() < item.getQuantity()) {
-                System.out.println("Not enough stock for product: " + product.getName());
+                throw new IllegalArgumentException("Not enough stock for product: " + product.getName());
             }
-
-            // stoktan düş
-            product.setStock(product.getStock() - item.getQuantity());
-            productRepository.save(product); // stok güncelle
-
-            // item fiyatını belirle (ürün fiyatını kullan)
-            item.setPrice(product.getPrice());
         }
 
-        // 3. Order oluştur
+        for (OrderItem item : items) {
+            Product product = productRepository.findById(item.getProductId());
+
+            product.setStock(product.getStock() - item.getQuantity());
+            productRepository.save(product);
+
+            item.setPrice(product.getPrice());
+
+            item.setId(orderItemIdCounter++);
+        }
         Order order = new Order();
         order.setCustomerId(customerId);
         order.setItems(items);
-
-        // totalPrice hesaplamayı entity metoduna bırak
         order.calculateTotalPrice();
 
-        // 4. Kaydet
+
         orderRepository.save(order);
 
         return order;
     }
-
 }

@@ -1,0 +1,12 @@
+src/main/java/org/turkcell/entity/Product.java
+src/main/java/org/turkcell/entity/Order.java
+src/main/java/org/turkcell/entity/Customer.java
+src/main/java/org/turkcell/entity/OrderItem.java
+src/main/java/org/turkcell/repository/ProductRepository.java
+src/main/java/org/turkcell/repository/OrderRepository.java
+src/main/java/org/turkcell/repository/CustomerRepository.java
+src/main/java/org/turkcell/repository/IRepository.java
+src/main/java/org/turkcell/Main.java
+src/main/java/org/turkcell/service/OrderService.java
+src/main/java/org/turkcell/service/ProductService.java
+src/main/java/org/turkcell/service/CustomerService.java

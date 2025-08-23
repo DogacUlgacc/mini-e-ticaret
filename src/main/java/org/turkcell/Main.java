@@ -34,7 +34,9 @@ public class Main {
             System.out.println("3 - Sipariş Oluştur");
             System.out.println("4 - Müşterileri Listele");
             System.out.println("5 - Ürünleri Listele");
-            System.out.println("6 - Çıkış");
+            System.out.println("6 - Müşteri sil");
+            System.out.println("7 - Ürün sil");
+            System.out.println("8 - Çıkış");
             System.out.print("Seçiminiz: ");
 
             int processId = readInt(scanner, "Lütfen geçerli bir sayı giriniz: ");
@@ -56,7 +58,7 @@ public class Main {
                     System.out.print("Ürün adı: ");
                     String productName = scanner.nextLine();
                     System.out.print("Fiyat: ");
-                    double price = readDouble(scanner, "Lütfen geçerli bir fiyat giriniz: ");
+                    double price = readDouble(scanner);
                     System.out.print("Stok: ");
                     int stock = readInt(scanner, "Lütfen geçerli bir stok değeri giriniz: ");
                     Product product = new Product(null, productName, price, stock);
@@ -138,11 +140,20 @@ public class Main {
                     break;
 
                 case 6:
+                    System.out.println("Silinecek müşterinin ID'sini giriniz: ");
+                    long customerIdforDelete = scanner.nextLong();
+                    customerRepository.delete(customerIdforDelete);
+                    break;
+                case 7:
+                    System.out.println("Silinecek ürünün ID'sini giriniz: ");
+                    long producutIdForDelete = scanner.nextLong();
+                    productRepository.delete(producutIdForDelete);
+                    break;
+                case 8:
                     System.out.println("Çıkış yapılıyor...");
                     scanner.close();
                     System.exit(0);
                     break;
-
                 default:
                     System.out.println("Geçersiz seçim, tekrar deneyin.");
             }
@@ -169,9 +180,9 @@ public class Main {
         return value;
     }
 
-    private static double readDouble(Scanner scanner, String errorMessage) {
+    private static double readDouble(Scanner scanner) {
         while (!scanner.hasNextDouble()) {
-            System.out.println(errorMessage);
+            System.out.println("Lütfen geçerli bir fiyat giriniz: ");
             scanner.next();
         }
         double value = scanner.nextDouble();
